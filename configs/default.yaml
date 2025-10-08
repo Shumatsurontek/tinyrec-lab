@@ -1,0 +1,20 @@
+model:
+  input_dim: 81
+  out_dim: 9
+  D: 128
+  Nsup: 8
+  n: 6
+  T: 3
+
+training:
+  batch_size: 64
+  lr: 0.0003
+  weight_decay: 0.0001
+  epochs: 50
+  ema_decay: 0.9995
+  out_model: outputs/trm_final.pt
+
+data:
+  train_paths: ["data/sudoku/train/"]
+  val_paths: ["data/sudoku/val/"]
+
