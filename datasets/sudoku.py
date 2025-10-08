@@ -4,48 +4,49 @@ from typing import Optional, Callable
 import torch
 import numpy as np
 from torch.utils.data import Dataset
+from datasets import load_dataset
 
 
 class SudokuDataset(Dataset):
     def __init__(
         self, 
-        path_list: list[str], 
-        transform: Optional[Callable] = None
+        split: str = 'train',
+        transform: Optional[Callable] = None,
+        max_samples: Optional[int] = None
     ) -> None:
         super().__init__()
-        self.samples: list[dict[str, np.ndarray]] = []
         self.transform = transform
         
-        for path_str in path_list:
-            path = Path(path_str)
-            if not path.exists():
-                continue
-                
-            if path.is_file():
-                self._load_file(path)
-            elif path.is_dir():
-                for file_path in path.glob('**/*.npz'):
-                    self._load_file(file_path)
+        dataset = load_dataset('sapientinc/sudoku-extreme', split=split)
+        
+        if max_samples:
+            dataset = dataset.select(range(min(max_samples, len(dataset))))
+        
+        self.samples = dataset
 
-    def _load_file(self, file_path: Path) -> None:
-        data = np.load(file_path)
-        n_samples = len(data['x'])
-        for i in range(n_samples):
-            self.samples.append({
-                'x': data['x'][i],
-                'y': data['y'][i]
-            })
+    def _parse_puzzle(self, puzzle_str: str) -> np.ndarray:
+        grid = np.array([int(c) if c.isdigit() else 0 for c in puzzle_str], dtype=np.float32)
+        return grid
+
+    def _parse_solution(self, solution_str: str) -> np.ndarray:
+        return np.array([int(c) for c in solution_str], dtype=np.int64)
 
     def __len__(self) -> int:
         return len(self.samples)
 
     def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
         sample = self.samples[idx]
-        x = torch.tensor(sample['x'], dtype=torch.float32).flatten()
-        y = torch.tensor(sample['y'], dtype=torch.long)
+        
+        x = self._parse_puzzle(sample['question'])
+        solution = self._parse_solution(sample['answer'])
+        rating = sample['rating']
+        
+        rating_class = min(rating // 10, 8)
+        
+        x_tensor = torch.from_numpy(x)
+        y_tensor = torch.tensor(rating_class, dtype=torch.long)
         
         if self.transform:
-            x = self.transform(x)
+            x_tensor = self.transform(x_tensor)
             
-        return {'x': x, 'y': y}
-
+        return {'x': x_tensor, 'y': y_tensor}

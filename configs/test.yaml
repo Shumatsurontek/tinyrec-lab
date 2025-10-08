@@ -15,6 +15,8 @@ training:
   out_model: outputs/trm_test.pt
 
 data:
-  train_paths: ["data/sudoku/train/"]
-  val_paths: ["data/sudoku/val/"]
+  train_split: train
+  test_split: test
+  max_train_samples: 1000
+  max_test_samples: 200
 

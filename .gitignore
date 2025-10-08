@@ -39,10 +39,14 @@ ENV/
 *~
 
 outputs/
-data/
 checkpoints/
 *.pt
 *.pth
 *.ckpt
 wandb/
 
+# uv
+uv.lock
+
+# HuggingFace cache
+.cache/

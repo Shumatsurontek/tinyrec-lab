@@ -9,7 +9,7 @@ from tqdm import tqdm
 
 from models.trm import TRM
 from tools.ema import EMA
-from datasets.sudoku import SudokuDataset
+from data_loaders.sudoku import SudokuDataset
 
 
 def load_config(config_path: Path) -> dict[str, Any]:
@@ -20,8 +20,14 @@ def load_config(config_path: Path) -> dict[str, Any]:
 def create_dataloaders(
     cfg: dict[str, Any]
 ) -> tuple[DataLoader, DataLoader]:
-    train_ds = SudokuDataset(cfg['data']['train_paths'])
-    val_ds = SudokuDataset(cfg['data']['val_paths'])
+    train_ds = SudokuDataset(
+        split=cfg['data']['train_split'],
+        max_samples=cfg['data'].get('max_train_samples')
+    )
+    val_ds = SudokuDataset(
+        split=cfg['data']['test_split'],
+        max_samples=cfg['data'].get('max_test_samples')
+    )
     
     train_loader = DataLoader(
         train_ds,

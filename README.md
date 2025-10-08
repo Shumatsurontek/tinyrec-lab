@@ -2,45 +2,56 @@
 
 Implementation complète du papier *"Less is More: Recursive Reasoning with Tiny Networks"* (TRM).
 
+## Features
+
+✓ Modèle TRM complet avec récursion
+✓ Dataset Sudoku Extreme (4.25M puzzles) depuis Hugging Face
+✓ EMA (Exponential Moving Average)
+✓ Scripts d'entraînement et évaluation
+✓ Support CPU et GPU/MPS
+✓ Configuration YAML flexible
+
 ## Structure
 
 - `models/trm.py`: modèle TRM core
-- `datasets/`: loaders pour Sudoku/Maze/ARC
+- `data_loaders/`: loaders pour Sudoku/Maze/ARC
 - `tools/ema.py`: Exponential Moving Average
 - `train.py`: script d'entraînement
 - `evaluate.py`: script d'évaluation
 - `configs/`: configurations YAML
 
+Voir [SETUP.md](SETUP.md) pour les instructions détaillées.
+
 ## Quickstart
 
 ```bash
-# Installation avec uv (recommandé)
-uv add torch pyyaml numpy tqdm
+# Installation
+uv add torch pyyaml numpy tqdm datasets
 
-# Entraînement
+# Authentification Hugging Face
+uv run huggingface-cli login
+
+# Test rapide (1000 samples, 2 epochs)
+uv run python train.py --config configs/test.yaml
+
+# Évaluation
+uv run python evaluate.py --checkpoint outputs/trm_test.pt
+
+# Entraînement complet
 uv run python train.py --config configs/default.yaml
-
-# Ou avec pip
-pip install -r requirements.txt
-python train.py --config configs/default.yaml
-
-# Ou avec Docker
-docker build -t tinyrec-lab:latest -f docker/Dockerfile .
-docker run tinyrec-lab:latest
 ```
 
-## Configuration
+## Dataset
 
-Ajuste `configs/default.yaml` selon ton dataset:
-- `input_dim`: dimension d'entrée (ex: 81 pour Sudoku 9x9)
-- `out_dim`: nombre de classes
-- `D`: dimension latente
-- `Nsup`, `n`, `T`: hyperparamètres de récursion
+Utilise [sapientinc/sudoku-extreme](https://huggingface.co/datasets/sapientinc/sudoku-extreme):
+- **3.83M** puzzles d'entraînement
+- **423k** puzzles de test
+- Mix facile/difficile avec ratings
+- Téléchargement automatique via Hugging Face
 
-## Datasets
+## Documentation
 
-Adapte les loaders dans `datasets/` selon le format de tes données:
-- `sudoku.py`: grilles de Sudoku
-- `maze.py`: problèmes de maze solving
-- `arc.py`: ARC (Abstraction and Reasoning Corpus)
+- [SETUP.md](SETUP.md) - Instructions d'installation détaillées
+- [USAGE.md](USAGE.md) - Guide d'utilisation
+- [data/README.md](data/README.md) - Format des données
 

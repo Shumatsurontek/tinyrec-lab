@@ -2,4 +2,5 @@ torch>=2.0
 pyyaml
 numpy
 tqdm
+datasets
 

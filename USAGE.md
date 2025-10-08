@@ -4,18 +4,21 @@
 
 ### Avec uv (recommandé)
 ```bash
-uv add torch pyyaml numpy tqdm
-```
-
-Puis utilise `uv run` pour exécuter les scripts :
-```bash
-uv run python train.py --config configs/default.yaml
+uv add torch pyyaml numpy tqdm datasets
 ```
 
 ### Avec pip
 ```bash
 pip install -r requirements.txt
-python train.py --config configs/default.yaml
+```
+
+### Authentification Hugging Face
+
+Le dataset Sudoku Extreme peut nécessiter une authentification:
+```bash
+uv run huggingface-cli login
+# ou avec pip
+huggingface-cli login
 ```
 
 ## Préparation des données
@@ -48,14 +51,31 @@ docker run -v $(pwd)/data:/app/data -v $(pwd)/outputs:/app/outputs tinyrec-lab:l
 
 ## Évaluation
 
-### Avec uv
+### Évaluation simple (auto-détection du config)
 ```bash
-uv run python evaluate.py --config configs/default.yaml --checkpoint outputs/trm_final.pt --use-ema
+uv run python evaluate.py --checkpoint outputs/trm_test.pt
 ```
 
-### Avec pip
+Le script détecte automatiquement les dimensions du modèle depuis le checkpoint.
+
+### Évaluation avec config spécifique
 ```bash
-python evaluate.py --config configs/default.yaml --checkpoint outputs/trm_final.pt --use-ema
+uv run python evaluate.py --checkpoint outputs/trm_test.pt --config configs/test.yaml
+```
+
+### Options avancées
+```bash
+# Évaluer sans EMA
+uv run python evaluate.py --checkpoint outputs/trm_test.pt --no-ema
+
+# Limiter le nombre de samples
+uv run python evaluate.py --checkpoint outputs/trm_test.pt --max-samples 1000
+
+# Évaluer sur le split train
+uv run python evaluate.py --checkpoint outputs/trm_test.pt --split train --max-samples 500
+
+# Changer la taille du batch
+uv run python evaluate.py --checkpoint outputs/trm_test.pt --batch-size 32
 ```
 
 ## Configuration
